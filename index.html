@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZOEX.SYS | Security Console</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #020604;
+    color: #00ff66;
+    font-family: Consolas, "Courier New", monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+#matrix {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.20;
+    z-index: 0;
+    pointer-events: none;
+}
+
+main {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1050px;
+    margin: auto;
+    padding: 12px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #075d2b;
+    padding: 7px 2px 10px;
+    margin-bottom: 12px;
+}
+
+.brand {
+    color: #00ff66;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: normal;
+}
+
+.status {
+    color: #00ff66;
+    font-size: 10px;
+}
+
+.status span {
+    color: #ff3030;
+}
+
+.warning {
+    text-align: center;
+    border: 1px solid #9b1010;
+    background: rgba(55, 0, 0, 0.35);
+    padding: 13px 8px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 15px rgba(255,0,0,0.12);
+}
+
+.warning h1 {
+    color: #ff2424;
+    font-size: clamp(23px, 5vw, 43px);
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px red;
+    animation: flicker 2s infinite;
+}
+
+.warning p {
+    color: #ff7777;
+    font-size: 10px;
+    margin-top: 7px;
+    letter-spacing: 1px;
+}
+
+@keyframes flicker {
+    0%, 94%, 100% { opacity: 1; }
+    95% { opacity: .55; }
+    97% { opacity: .8; }
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    border: 1px solid #075d2b;
+    padding: 8px;
+    margin-bottom: 12px;
+    font-size: 10px;
+    background: rgba(0,15,5,.75);
+}
+
+.info strong {
+    color: #fff;
+    font-weight: normal;
+}
+
+.section-title {
+    font-size: 11px;
+    color: #00ff66;
+    border-bottom: 1px solid #075d2b;
+    padding-bottom: 6px;
+    margin-bottom: 9px;
+    letter-spacing: 1px;
+}
+
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.task {
+    border: 1px solid #075d2b;
+    background: rgba(0, 15, 5, .88);
+    padding: 8px;
+    min-width: 0;
+}
+
+.task-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.task-name {
+    color: #baffcb;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.percent {
+    color: #00ff66;
+    flex-shrink: 0;
+}
+
+.bar {
+    height: 6px;
+    background: #102319;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    width: 0%;
+    background: #00ff66;
+    box-shadow: 0 0 8px #00ff66;
+    transition: width .3s linear;
+}
+
+.task-state {
+    color: #578b68;
+    font-size: 8px;
+    margin-top: 5px;
+}
+
+.log-panel {
+    border: 1px solid #075d2b;
+    background: rgba(0, 10, 3, .92);
+    margin-top: 12px;
+    padding: 9px;
+}
+
+.logs {
+    height: 78px;
+    overflow: hidden;
+    font-size: 9px;
+    line-height: 1.6;
+    color: #00d957;
+}
+
+.log-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.log-line.error {
+    color: #ff4040;
+}
+
+.log-line.warning {
+    color: #ffd34d;
+}
+
+.footer {
+    text-align: center;
+    color: #286d43;
+    font-size: 8px;
+    margin-top: 12px;
+    letter-spacing: 1px;
+}
+
+#notifications {
+    position: fixed;
+    z-index: 10;
+    top: 12px;
+    right: 12px;
+    width: min(270px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+.notice {
+    border: 1px solid #ff3030;
+    background: rgba(12, 3, 3, .97);
+    padding: 10px;
+    margin-bottom: 8px;
+    box-shadow: 0 0 15px rgba(255,0,0,.25);
+    animation: slideIn .35s ease-out;
+}
+
+.notice.warning-notice {
+    border-color: #e8b52d;
+    box-shadow: 0 0 15px rgba(255,190,0,.15);
+}
+
+.notice-title {
+    color: #ff3636;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.warning-notice .notice-title {
+    color: #ffd34d;
+}
+
+.notice-message {
+    color: #ddd;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.notice-source {
+    color: #777;
+    font-size: 8px;
+    margin-top: 6px;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(25px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 360px) {
+    main { padding: 8px; }
+    .task { padding: 6px; }
+    .task-head { font-size: 9px; }
+    .warning { padding: 10px 5px; }
+    .info { font-size: 9px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="notifications"></div>
+
+<main>
+
+    <div class="top">
+        <div class="brand">zoex.sys</div>
+        <div class="status">SYSTEM STATUS: <span>CRITICAL</span></div>
+    </div>
+
+    <section class="warning">
+        <h1>YOU HAVE BEEN HACKED</h1>
+        <p>UNAUTHORIZED ACTIVITY DETECTED // SECURITY RESPONSE INITIATED</p>
+    </section>
+
+    <section class="info">
+        <div>SESSION: <strong id="session">INITIALIZING</strong></div>
+        <div>NODE: <strong>ZOEX-07</strong></div>
+        <div>THREAT LEVEL: <strong style="color:red">HIGH</strong></div>
+    </section>
+
+    <div class="section-title">/// ACTIVE SYSTEM OPERATIONS</div>
+
+    <section class="task-grid" id="tasks">
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Security protocol audit</span>
+                <span class="percent" id="p0">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b0"></div></div>
+            <div class="task-state" id="s0">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Firewall audit</span>
+                <span class="percent" id="p1">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b1"></div></div>
+            <div class="task-state" id="s1">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Network scan test</span>
+                <span class="percent" id="p2">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b2"></div></div>
+            <div class="task-state" id="s2">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">ZOEX server sync</span>
+                <span class="percent" id="p3">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b3"></div></div>
+            <div class="task-state" id="s3">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Packet analysis</span>
+                <span class="percent" id="p4">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b4"></div></div>
+            <div class="task-state" id="s4">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">File scan test</span>
+                <span class="percent" id="p5">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b5"></div></div>
+            <div class="task-state" id="s5">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Encryption diagnostics</span>
+                <span class="percent" id="p6">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b6"></div></div>
+            <div class="task-state" id="s6">WAITING...</div>
+        </div>
+
+        <div class="task">
+            <div class="task-head">
+                <span class="task-name">Node verification</span>
+                <span class="percent" id="p7">0%</span>
+            </div>
+            <div class="bar"><div class="fill" id="b7"></div></div>
+            <div class="task-state" id="s7">WAITING...</div>
+        </div>
+
+    </section>
+
+    <section class="log-panel">
+        <div class="section-title">/// LIVE TERMINAL OUTPUT</div>
+        <div class="logs" id="logs"></div>
+    </section>
+
+    <div class="footer">
+        ZOEX WEBPAGE SECURITY MONITOR // VIRTUAL DISPLAY
+    </div>
+
+</main>
+
+<script>
+// MATRIX BACKGROUND
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+let width, height, columns, drops;
+const characters = "01アカサタナハマヤラワ0123456789";
+
+function resizeMatrix() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    columns = Math.floor(width / 15);
+    drops = Array(columns).fill(1);
+}
+
+resizeMatrix();
+window.addEventListener("resize", resizeMatrix);
+
+function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.07)";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#00ff66";
+    ctx.font = "13px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const char = characters[Math.floor(Math.random() * characters.length)];
+        ctx.fillText(char, i * 15, drops[i] * 15);
+
+        if (drops[i] * 15 > height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+}
+
+setInterval(drawMatrix, 45);
+
+
+// TERMINAL LOG
+const logs = document.getElementById("logs");
+
+function addLog(message, type = "") {
+    const line = document.createElement("div");
+    line.className = "log-line " + type;
+    line.textContent = "[" + new Date().toLocaleTimeString() + "] " + message;
+    logs.appendChild(line);
+
+    while (logs.children.length > 5) {
+        logs.removeChild(logs.firstChild);
+    }
+}
+
+
+// WEBPAGE NOTIFICATIONS
+function notify(title, message, type = "error", duration = 6500) {
+    const container = document.getElementById("notifications");
+    const notice = document.createElement("div");
+
+    notice.className = "notice" + (type === "warning" ? " warning-notice" : "");
+
+    const heading = document.createElement("div");
+    heading.className = "notice-title";
+    heading.textContent = title;
+
+    const body = document.createElement("div");
+    body.className = "notice-message";
+    body.textContent = message;
+
+    const source = document.createElement("div");
+    source.className = "notice-source";
+    source.textContent = "ZOEX WEBPAGE SECURITY MONITOR";
+
+    notice.append(heading, body, source);
+    container.appendChild(notice);
+
+    setTimeout(() => {
+        notice.remove();
+    }, duration);
+}
+
+
+// VIRTUAL OPERATIONS
+const operations = [
+    "Security protocol audit",
+    "Firewall audit",
+    "Network scan test",
+    "ZOEX server sync",
+    "Packet analysis",
+    "File scan test",
+    "Encryption diagnostics",
+    "Node verification"
+];
+
+let progress = operations.map(() => 0);
+let finished = false;
+
+document.getElementById("session").textContent = "ACTIVE";
+
+addLog("Initializing virtual security console...");
+addLog("Loading ZOEX system modules...");
+addLog("Security monitor started.");
+addLog("Running virtual diagnostics...");
+
+function updateTasks() {
+    if (finished) return;
+
+    let completed = 0;
+
+    operations.forEach((operation, i) => {
+        if (progress[i] < 100) {
+            progress[i] += Math.floor(Math.random() * 4) + 1;
+            if (progress[i] > 100) progress[i] = 100;
+        }
+
+        document.getElementById("p" + i).textContent = progress[i] + "%";
+        document.getElementById("b" + i).style.width = progress[i] + "%";
+
+        if (progress[i] >= 100) {
+            document.getElementById("s" + i).textContent = "COMPLETED";
+            completed++;
+        } else {
+            document.getElementById("s" + i).textContent = "PROCESSING...";
+        }
+    });
+
+    if (completed === operations.length) {
+        finished = true;
+        document.getElementById("session").textContent = "TERMINATED";
+        addLog("All virtual operations completed.", "warning");
+        addLog("Security response: FAILED.", "error");
+        addLog("Session terminated.", "error");
+    }
+}
+
+const progressTimer = setInterval(() => {
+    updateTasks();
+    if (finished) clearInterval(progressTimer);
+}, 500);
+
+
+// SHORT TERMINAL MESSAGES
+const messages = [
+    "Checking virtual security protocols...",
+    "Analyzing network activity...",
+    "Firewall response requested...",
+    "Verifying virtual server nodes...",
+    "Reviewing encrypted test packets...",
+    "Running system diagnostics...",
+    "Checking connection integrity...",
+    "Monitoring background processes..."
+];
+
+let messageIndex = 0;
+
+const logTimer = setInterval(() => {
+    if (finished) {
+        clearInterval(logTimer);
+        return;
+    }
+
+    addLog(messages[messageIndex % messages.length]);
+    messageIndex++;
+}, 2300);
+
+
+// TIMED WEBPAGE ALERTS
+setTimeout(() => {
+    notify(
+        "⚠ THREAT DETECTED",
+        "Unusual activity detected.",
+        "error"
+    );
+    addLog("Warning: unusual virtual activity detected.", "error");
+}, 3500);
+
+setTimeout(() => {
+    notify(
+        "DEFENCE ACTIVE",
+        "Isolation attempt running.",
+        "warning"
+    );
+    addLog("Virtual defence response initiated.", "warning");
+}, 9000);
+
+setTimeout(() => {
+    notify(
+        "⚠ RESPONSE FAILED",
+        "Containment unsuccessful.",
+        "error"
+    );
+    addLog("Virtual containment response failed.", "error");
+}, 15500);
+
+setTimeout(() => {
+    notify(
+        "SECURITY WARNING",
+        "Do not open unknown files. Close suspicious pages.",
+        "error",
+        10000
+    );
+}, 22000);
+
+</script>
+
+</body>
+</html>
